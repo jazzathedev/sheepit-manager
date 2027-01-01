@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Command line helper for SheepIt Manager.
+set -euo pipefail
+
+[ "$(id -u)" = 0 ] || { echo "Run this as root (add sudo)" >&2; exit 1; }
+
+set_password() {
+  SHEEPIT_DATA=/var/lib/sheepit-manager runuser -u sheepit-manager -- \
+  python3 /opt/sheepit-manager/manager.py set-password
+}
+
+case ${1:-} in
+  set-password) set_password ;;
+  password)
+    read -rsp "New password (at least 12 characters): " password </dev/tty; echo
+    printf '%s\n' "$password" | set_password
+  echo "Password changed. Everyone has been signed out." ;;
+  url) . /etc/sheepit-manager/install.env; echo "$URL" ;;
+  status) systemctl status --no-pager -n 5 sheepit-manager sheepit-manager-web ;;
+  logs) journalctl -f -u sheepit-manager -u sheepit-manager-web ;;
+  update)
+    # Save it first so a dropped connection cannot run half a script.
+    script=$(mktemp)
+    trap 'rm -f "$script"' EXIT
+    curl -fsSL -o "$script" https://raw.githubusercontent.com/jazzathedev/sheepit-manager/main/install.sh
+  bash "$script" ;;
+  uninstall)
+    read -rp "Remove SheepIt Manager and all its settings? [y/N] " answer </dev/tty
+  [[ $answer == [yY]* ]] && bash /opt/sheepit-manager/install.sh --uninstall ;;
+  *)
+    echo "Usage: sheepit-manager password | url | status | logs | update | uninstall"
+  exit 1 ;;
+esac

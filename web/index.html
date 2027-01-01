@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<meta name="color-scheme" content="light dark" />
+		<title>SheepIt Manager</title>
+		<link rel="icon" href="data:," />
+		<link rel="stylesheet" href="/style.css" />
+		<script src="/app.js" defer></script>
+	</head>
+
+	<body>
+		<main id="login" class="narrow" hidden>
+			<form id="login-form" class="card">
+				<h1>SheepIt Manager</h1>
+				<label
+					>Manager password
+					<input name="password" type="password" autocomplete="current-password" required />
+				</label>
+				<p class="hint">
+					Shown at the end of the install. To reset it, run <code>sheepit-manager password</code> on
+					the server.
+				</p>
+				<p class="message" role="alert"></p>
+				<button class="primary">Sign in</button>
+			</form>
+		</main>
+
+		<main id="app" hidden>
+			<header>
+				<h1 id="host"></h1>
+				<span id="state" class="pill"></span>
+				<button id="logout" class="quiet">Sign out</button>
+			</header>
+
+			<p id="offline" class="banner" hidden>Lost contact with the server. Retrying...</p>
+
+			<section class="card" id="job">
+				<p id="phase" class="hint"></p>
+				<h2 id="project"></h2>
+				<div
+					id="bar"
+					role="progressbar"
+					aria-label="Progress"
+					aria-valuemin="0"
+					aria-valuemax="100"
+				>
+					<i></i>
+				</div>
+				<p id="detail" class="hint"></p>
+				<p id="error" class="message" role="alert"></p>
+				<div id="actions" class="row"></div>
+			</section>
+
+			<section class="stats" id="stats"></section>
+
+			<section class="card">
+				<h2>SheepIt account</h2>
+				<form id="account-form">
+					<div class="grid">
+						<label
+							>Username
+							<input
+								name="login"
+								autocomplete="off"
+								autocapitalize="none"
+								spellcheck="false"
+								required
+							/>
+						</label>
+						<label
+							>Render key
+							<input name="key" type="password" autocomplete="off" />
+						</label>
+					</div>
+					<p class="hint">
+						Get a render key from the Keys tab of your
+						<a
+							href="https://www.sheepit-renderfarm.com/user/profile"
+							target="_blank"
+							rel="noopener noreferrer"
+							>SheepIt profile</a
+						>. Your account password works too, but a key is safer.
+					</p>
+					<p class="message" role="alert"></p>
+					<div class="row"><button class="primary">Save</button></div>
+				</form>
+			</section>
+
+			<details class="card">
+				<summary>Render settings</summary>
+				<form id="settings-form">
+					<div class="grid">
+						<label
+							>CPU cores <input name="cores" type="number" min="0" /><small
+								>0 uses all of them</small
+							></label
+						>
+						<label
+							>Memory limit (MB) <input name="ram_mb" type="number" min="0" /><small
+								>0 picks a safe limit</small
+							></label
+						>
+						<label
+							>Max minutes per frame <input name="max_minutes" type="number" min="0" /><small
+								>0 means no limit</small
+							></label
+						>
+						<label
+							>Only request jobs between <input name="schedule" placeholder="22:00-06:00" /><small
+								id="clock"
+							></small
+						></label>
+						<label
+							>Name shown on SheepIt <input name="hostname" maxlength="63" /><small
+								>Blank uses the server name</small
+							></label
+						>
+						<label class="check"
+							><input name="skip_large" type="checkbox" /> Skip large downloads</label
+						>
+					</div>
+					<p class="message" role="alert"></p>
+					<div class="row"><button class="primary">Save</button></div>
+				</form>
+			</details>
+
+			<details class="card">
+				<summary>Recent frames</summary>
+				<div class="scroll">
+					<table>
+						<thead>
+							<tr>
+								<th>Project</th>
+								<th>Render time</th>
+								<th>Finished</th>
+							</tr>
+						</thead>
+						<tbody id="history"></tbody>
+					</table>
+				</div>
+			</details>
+
+			<details class="card" id="log-panel">
+				<summary>Client log</summary>
+				<pre id="log" tabindex="0"></pre>
+			</details>
+
+			<details class="card">
+				<summary>Change manager password</summary>
+				<form id="password-form">
+					<div class="grid">
+						<label
+							>Current password
+							<input name="current" type="password" autocomplete="current-password" required
+						/></label>
+						<label
+							>New password
+							<input
+								name="new"
+								type="password"
+								autocomplete="new-password"
+								minlength="12"
+								required
+							/><small>At least 12 characters</small></label
+						>
+					</div>
+					<p class="message" role="alert"></p>
+					<div class="row"><button class="primary">Change password</button></div>
+				</form>
+			</details>
+
+			<footer id="version" class="hint"></footer>
+		</main>
+	</body>
+</html>
